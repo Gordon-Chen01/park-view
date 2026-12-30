@@ -8,11 +8,11 @@ permissions:
   pages: write
   id-token: write
 concurrency:
-  group: publish-pages
+  group: static-viewer-slim
   cancel-in-progress: false
 jobs:
   publish:
-    runs-on: ubuntu-24.04-arm
+    runs-on: ubuntu-slim
     timeout-minutes: 10
     environment:
       name: github-pages
