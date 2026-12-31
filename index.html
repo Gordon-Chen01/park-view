@@ -7,11 +7,12 @@
 <meta name="referrer" content="no-referrer">
 <meta name="theme-color" content="#f7faf8">
 <title>家庭讨论</title>
+<meta name="viewer" content="inline-2">
 <link rel="icon" href="data:,">
 <style>
 *{box-sizing:border-box}[hidden]{display:none!important}
 html,body{margin:0;height:100%;color:#173931;background:#f7faf8;font:16px/1.6 system-ui,"PingFang SC","Microsoft YaHei",sans-serif}
-body.open{overflow:hidden;background:white}
+
 button,input,a{font:inherit;color:inherit;touch-action:manipulation}
 button,a{cursor:pointer}
 button{border:none;background:none;padding:0}
@@ -33,7 +34,7 @@ input::placeholder{font-size:16px;letter-spacing:0;color:#778780}
 #enter:disabled{opacity:.75;cursor:wait}
 #status{font-size:14px;color:#556d64;min-height:46px;margin:0}
 #status.problem{color:#9d3331}
-#book,#layer{position:fixed;inset:0;height:100%;width:100%;border:0;background:white}
+#layer{position:fixed;inset:0;height:100%;width:100%;border:0;background:white}
 #layer{display:flex;flex-direction:column;z-index:2}
 #layer header{display:flex;gap:12px;align-items:center;min-height:56px;flex:none;border-bottom:1px solid #d6dfdd;padding:max(5px,env(safe-area-inset-top)) 15px 5px;background:#f6f9f8;line-height:1.5}
 #layer header button,#layer header a{padding:10px 0;color:#18685b;font-weight:600;flex:none;font-size:15px;text-decoration:none}
@@ -87,7 +88,7 @@ input::placeholder{font-size:16px;letter-spacing:0;color:#778780}
 <noscript>请使用开启 JavaScript 的浏览器打开。</noscript>
 </form>
 </main>
-<iframe hidden title="方案对比" id="book" referrerpolicy="no-referrer"></iframe>
+
 <section id="layer" hidden>
 <header><button id="back">返回</button><strong id="caption"></strong></header>
 <div id="holder"></div>
@@ -96,7 +97,7 @@ input::placeholder{font-size:16px;letter-spacing:0;color:#778780}
 (() => {
 'use strict';
 const $=id=>document.getElementById(id);
-const pwd=$('password'),book=$('book'),gate=$('gate'),msg=$('status'),layer=$('layer'),holder=$('holder'),enter=$('enter');
+const pwd=$('password'),msg=$('status'),layer=$('layer'),holder=$('holder'),enter=$('enter');
 const encode=s=>new TextEncoder().encode(s), decode=b=>new TextDecoder().decode(b);
 let directory,key;
 const identifier=()=>location.hash.slice(1).match(/^[a-f0-9]{32}/i)?.[0].toLowerCase();
@@ -154,8 +155,8 @@ async function read(path,notify){
  const plain=await decrypt(item.id,data,key);
 
  if(typeof DecompressionStream==='function'){
-  const stream=new Blob([plain]).stream().pipeThrough(new DecompressionStream('gzip'));
-  return new Uint8Array(await new Response(stream).arrayBuffer());
+  try{const stream=new Blob([plain]).stream().pipeThrough(new DecompressionStream('gzip'));
+  return new Uint8Array(await new Response(stream).arrayBuffer())}catch{}
  }
  return (await import('./fallback.js')).ungzip(plain);
 }
@@ -167,6 +168,7 @@ $('unlock').onsubmit=async event=>{
  if(!identifier())return checkLink();
  if(!/^[0-9]{6}$/.test(pwd.value))return status('请输入 6 位数字。',true);
  const code=identifier()+pwd.value;
+ pwd.blur();
  enter.disabled=true;enter.textContent='正在打开…';status('正在核对密码…');
  try{
   const bundle=Uint8Array.from(atob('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'),c=>c.charCodeAt(0));
@@ -174,81 +176,197 @@ $('unlock').onsubmit=async event=>{
   const unlocked=await crypto.subtle.deriveKey({name:'PBKDF2',hash:'SHA-256',salt:bundle.subarray(0,16),iterations:600000},mat,{name:'AES-GCM',length:256},false,['decrypt']);
   let index;
   try{index=await decrypt('index-v1',bundle.subarray(16),unlocked)}
-  catch{pwd.select();throw problem('密码不对，请检查后再试。')}
+  catch{pwd.focus();pwd.select();throw problem('密码不对，请检查后再试。')}
   directory=JSON.parse(decode(index)); key=unlocked;
   status('正在打开资料…');
   const bytes=await read(directory.main,pct=>status(pct===100?'正在准备图纸与试算…':'正在加载资料　'+pct+'%'));
-  const url=URL.createObjectURL(new Blob([bytes],{type:'text/html;charset=utf-8'}));
-  pwd.value='';document.activeElement.blur();
-  book.hidden=false;document.body.classList.add('open');gate.hidden=true;
-  book.onload=()=>{
-   const album=new Map();
-   book.contentWindow.readIllustration=id=>{
-    const path='slide/'+id;
-    if(!directory.items[path])return Promise.reject(new Error('Missing image'));
-    if(!album.has(id))album.set(id,read(path).then(decode).catch(err=>{album.delete(id);throw err}));
-    return album.get(id);
-   };
-   wire(book,directory.main);
-   document.title=book.contentDocument.title||document.title;
-   const row=book.contentDocument.querySelector('.familyRead');
-   if(row&&!row.querySelector('button')){
-    const close=document.createElement('button');
-    close.textContent='锁定';close.setAttribute('type','button');close.style.cssText='font:inherit;color:#22645a;padding:8px 0;border:0;background:none;flex:none;cursor:pointer';
-    close.onclick=()=>location.reload();
-    row.append(close);
-   }
-  };
-  book.src=url+'#compare';
+  status('正在显示图纸和试算…');
+  runViewer(decode(bytes));
  }catch(e){
   key=directory=null;
   enter.disabled=false;enter.textContent='打开资料';
   status(e.note||'暂时无法打开，请检查网络或换用手机自带浏览器。',true);
  }
 };
-function wire(frame,path){
- const doc=frame.contentDocument;
- doc.addEventListener('click',ev=>{
-  const link=ev.target.closest('a[href]');
-  if(!link)return;
-  const raw=link.getAttribute('href');
-  if(!raw||raw.startsWith('#')||raw.startsWith('blob:')||raw.startsWith('data:'))return;
-  if(/^https?:/i.test(raw)){
-   link.target='_blank';link.rel='noopener noreferrer';return;
+/* Mount the trusted, authenticated content directly. An embedded browser can refuse
+   navigation to a blob document without signalling an error to its parent. */
+function runViewer(source) {
+ const parsed=new DOMParser().parseFromString(source,'text/html');
+ const program=parsed.querySelector('script');
+ if(!program || !parsed.getElementById('compare') || !parsed.getElementById('towers'))throw problem('资料未能完整打开，请重新加载。');
+ const album=new Map();
+ function illustration(id){
+  const path='slide/'+id;
+  if(!directory.items[path])return Promise.reject(new Error('Missing image'));
+  if(!album.has(id))album.set(id,read(path).then(decode).catch(err=>{album.delete(id);throw err}));
+  return album.get(id);
+ }
+ function compatible(text){
+  return text.replace("term.replaceAll(' ','_')","term.split(' ').join('_')")
+   .replace(/\b(list|ranked)\.at\(-1\)/g,'$1[$1.length-1]');
+ }
+ const veil=document.createElement('div');
+ veil.setAttribute('role','status');
+ veil.style.cssText='position:fixed;inset:0;z-index:2147483646;background:#f7faf8;color:#193f38;display:flex;align-items:center;justify-content:center;flex-direction:column;gap:18px;font:16px/1.6 system-ui,sans-serif;padding:28px;text-align:center';
+ veil.textContent='正在显示图纸和试算…';
+ const addButton=(label,fn)=>{
+  const b=document.createElement('button');
+  b.type='button';b.textContent=label;b.onclick=fn;
+  b.style.cssText='display:block;min-height:48px;padding:10px 24px;border-radius:9px;border:none;background:#14594e;color:white;font:600 16px system-ui;cursor:pointer';
+  veil.append(b);
+ };
+ const reset=()=>location.reload();
+ function lockBar(doc){
+  const row=doc.querySelector('.familyRead');
+  if(!row||row.querySelector('button'))return;
+  const close=doc.createElement('button');
+  close.textContent='锁定';close.setAttribute('type','button');
+  close.style.cssText='font:inherit;color:#22645a;padding:9px 0;border:0;background:none;flex:none;cursor:pointer';
+  close.onclick=reset;row.append(close);
+ }
+ function ready(doc){
+  const title=doc.querySelector('#compare h1');
+  return !!(title&&title.getBoundingClientRect().height&&doc.getElementById('callout')?.textContent.trim()&&doc.querySelectorAll('#towers .model img').length===3);
+ }
+ function wire(doc,navigate){
+  doc.addEventListener('click',ev=>{
+   const l=ev.target.closest('a[href]');
+   if(!l)return;
+   const raw=l.getAttribute('href');
+   if(!raw||/^(blob:|data:)/i.test(raw))return;
+   if(raw[0]==='#'){ev.preventDefault();navigate(raw.slice(1));return}
+   if(/^https?:/i.test(raw)){l.target='_blank';l.rel='noopener noreferrer';return}
+   ev.preventDefault();
+   const url=new URL(raw,'https://local.invalid/'+directory.main);
+   const path=decodeURIComponent(url.pathname.slice(1));
+   if(directory.items[path]){
+    const dialog=l.closest('dialog[open]');
+    if(dialog)dialog.close();
+    showModel(path);
+   }
+  });
+ }
+ function showError(){
+  veil.replaceChildren();
+  veil.textContent='此浏览器未能显示资料。请刷新重试，或在微信右上角选择「在浏览器打开」。';
+  addButton('重新打开',reset);
+ }
+ function embeddedBackup(){
+  veil.replaceChildren();veil.textContent='正在尝试兼容显示…';
+  const alt=document.createElement('iframe');
+  alt.title='方案对比';alt.referrerPolicy='no-referrer';
+  alt.style.cssText='position:fixed;inset:0;width:100%;height:100%;border:0;z-index:1;background:white';
+  const timer=setTimeout(showError,12000);
+  alt.onload=()=>{
+   const doc=alt.contentDocument;
+   if(!doc||!doc.getElementById('compare'))return;
+   clearTimeout(timer);
+   try{
+    if(!ready(doc))return showError();
+    const win=alt.contentWindow;win.readIllustration=illustration;
+    wire(doc,id=>{if(win.location.hash==='#'+id)doc.getElementById(id)?.scrollIntoView();else win.location.hash=id});
+    lockBar(doc);veil.remove();
+   }catch{showError()}
+  };
+  alt.srcdoc=compatible(source);
+  document.body.replaceChildren(veil,alt,layer);
+ }
+ const overlayStyle=document.createElement('style');
+ overlayStyle.textContent=`
+  #layer[hidden]{display:none!important}
+  #layer{position:fixed;inset:0;display:flex;flex-direction:column;background:white;z-index:2147483647;width:100%;height:100%;height:100dvh}
+  #layer>header{position:static;display:flex;align-items:center;padding:max(6px,env(safe-area-inset-top)) 14px 6px;justify-content:flex-start;gap:16px;border-bottom:1px solid #d5e0dc;background:#f6f9f8}
+  #layer #caption{font-size:16px;line-height:1.4}
+  #layer button{color:#17655b;font-size:16px;padding:10px 4px;border:0;background:none;cursor:pointer}
+  #layer #holder{display:flex;flex:1;position:relative;min-height:0;min-width:0}
+  #layer iframe{width:100%;height:100%;border:0;position:absolute;inset:0}
+  #layer .info{background:#fff;z-index:1;position:relative;margin:auto;max-width:32em;padding:24px;text-align:center;font-size:16px}
+  #layer .info button{display:block;margin:auto}
+ `;
+ pwd.value='';pwd.blur();
+ window.removeEventListener('hashchange',checkLink);
+ const staged=document.createDocumentFragment();
+ const jsText=compatible(program.textContent).replace(/\blocation\.hash/g,'window.viewSection.hash');
+ program.remove();
+ for(const element of Array.from(parsed.body.childNodes))staged.append(document.adoptNode(element));
+ const styles=Array.from(parsed.head.querySelectorAll('style'),s=>document.adoptNode(s));
+ const entryStyle=document.head.querySelector('style');
+ document.body.prepend(veil);
+ try{
+  entryStyle.remove();document.head.append(...styles,overlayStyle);
+  document.title=parsed.title||document.title;
+  document.body.replaceChildren(veil,staged,layer);
+  window.scrollTo(0,0);
+  window.readIllustration=illustration;
+  // Keep the complete private fragment untouched across in-page navigation.
+  let current='compare';
+  function navigate(id,push=true){
+   if(!id||!$(id))return;
+   const changed=id!==current;
+   current=id;
+   if(changed&&push)try{history.pushState({section:id},'')}catch{}
+   if(changed)window.dispatchEvent(new Event('hashchange'));
+   $(id).scrollIntoView({block:'start'});
   }
-  ev.preventDefault();
-  const url=new URL(raw,'https://local.invalid/'+path);
-  showModel(decodeURIComponent(url.pathname.slice(1)));
- },true);
+  window.viewSection={get hash(){return '#'+current},set hash(v){navigate(v.replace(/^#/,''))}};
+  const script=document.createElement('script');
+  script.textContent=jsText+"\n;window.readerInitialized=true;";
+  document.body.append(script);
+  script.remove();
+  if(!window.readerInitialized || !ready(document))return embeddedBackup();
+  wire(document,navigate);
+  lockBar(document);
+  try{history.replaceState({section:'compare'},'')}catch{}
+  window.addEventListener('popstate',e=>{
+   if(!layer.hidden){closeModel();return}
+   navigate(e.state?.section||'compare',false);
+  });
+  const start=()=>{if(current==='compare')window.scrollTo(0,0)};
+  start();requestAnimationFrame(start);
+  veil.remove();
+ }catch(e){
+  try{embeddedBackup()}catch{showError()}
+ }
 }
 function closeModel(){
  if(!preview)return;
- if(preview.url)URL.revokeObjectURL(preview.url);
- holder.replaceChildren();preview=null;layer.hidden=true;book.inert=false;book.focus();
+ clearTimeout(preview.timer);preview=null;
+ holder.replaceChildren();layer.hidden=true;
+ document.body.style.overflow='';
 }
 $('back').onclick=closeModel;
-const escape=ev=>{if(ev.key==='Escape')closeModel()};
-document.addEventListener('keydown',escape);
+const onEscape=ev=>{if(ev.key==='Escape'&&!layer.hidden)closeModel()};
+document.addEventListener('keydown',onEscape);
 async function showModel(path){
  if(preview)closeModel();
  const view=preview={};
- book.inert=true;layer.hidden=false;
+ document.body.style.overflow='hidden';layer.hidden=false;
  $('caption').textContent='园区三维图';
  const msg=document.createElement('div');
  msg.className='info';msg.textContent='正在加载模型…';holder.replaceChildren(msg);
+ function failure(){
+  if(preview!==view)return;
+  clearTimeout(view.timer);
+  msg.textContent='此浏览器未能显示三维模型。可以返回查看楼栋图册，或用手机自带浏览器打开。';
+  const retry=document.createElement('button');retry.textContent='重试';retry.onclick=()=>showModel(path);msg.append(retry);
+  holder.replaceChildren(msg);
+ }
  try{
-  const bytes=await read(path,pct=>msg.textContent='正在加载模型　'+pct+'%');
+  const bytes=await read(path,pct=>msg.textContent=pct===100?'正在显示模型…':'正在加载模型　'+pct+'%');
   if(preview!==view)return;
   const frame=document.createElement('iframe');frame.title='园区三维模型';
-  frame.onload=()=>frame.contentDocument.addEventListener('keydown',escape);
-  view.url=URL.createObjectURL(new Blob([bytes],{type:'text/html;charset=utf-8'}));
-  frame.src=view.url;
-  holder.replaceChildren(frame);
- }catch(e){
-  if(preview!==view)return;
-  msg.textContent='加载未完成，请检查网络后再试。';
-  const retry=document.createElement('button');retry.textContent='重新加载';retry.onclick=()=>showModel(path);msg.append(retry);
- }
+  view.timer=setTimeout(failure,15000);
+  frame.addEventListener('load',()=>{
+   if(preview!==view)return;
+   try{
+    const doc=frame.contentDocument;
+    if(!doc||!doc.querySelector('canvas'))return;
+    if(doc.getElementById('loading')&&!doc.getElementById('loading').hidden)return failure();
+    clearTimeout(view.timer);doc.addEventListener('keydown',onEscape);msg.remove();
+   }catch{failure()}
+  });
+  frame.srcdoc=decode(bytes);holder.append(frame);
+ }catch(e){failure()}
 }
 })();
 
